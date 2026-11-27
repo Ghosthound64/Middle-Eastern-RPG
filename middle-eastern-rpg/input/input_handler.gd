@@ -4,6 +4,10 @@ extends Node
 ##
 ## Required Input Map actions: move_left, move_right, move_forward, move_back,
 ## sprint, dodge, attack.
+##
+## Esc releases the mouse; clicking the game window captures it again.
+
+const MAX_LOOK_PITCH := deg_to_rad(85.0)
 
 @export var player_character: Character
 @export var camera_pivot: Node3D  ## Optional: pitched by mouse look.
@@ -14,6 +18,7 @@ extends Node
 var input_commands: Dictionary = {}
 
 var _move_command: MoveCommand
+var _pitch := 0.0
 
 
 func _ready() -> void:
@@ -26,11 +31,25 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_look(event.relative)
-		return
+## Mouse look lives in _input (not _unhandled_input) so UI controls can't
+## swallow mouse motion and make the camera stop responding.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_look(event.relative)
+	elif event is InputEventMouseButton and event.pressed \
+			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		# The window lost the mouse (alt-tab, Esc...). Take it back, and don't
+		# let this click count as an attack.
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		return
 	for action in input_commands:
 		if event.is_action_pressed(action):
 			input_commands[action].execute()
@@ -46,6 +65,6 @@ func _physics_process(_delta: float) -> void:
 
 func _look(relative: Vector2) -> void:
 	player_character.rotate_y(-relative.x * mouse_sensitivity)
+	_pitch = clampf(_pitch - relative.y * mouse_sensitivity, -MAX_LOOK_PITCH, MAX_LOOK_PITCH)
 	if camera_pivot != null:
-		camera_pivot.rotate_x(-relative.y * mouse_sensitivity)
-		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x, -1.4, 1.4)
+		camera_pivot.rotation.x = _pitch

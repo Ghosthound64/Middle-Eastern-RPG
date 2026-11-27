@@ -2,8 +2,8 @@ class_name NPCAttackingState
 extends NPCState
 ## Chases the target, then attacks once in range. Holds the attack for the
 ## action's ready time before releasing, so melee swings and bow draws both work.
-## Once an attack has started the NPC neither steers nor turns: the animation's
-## root motion carries it, in the direction it was facing.
+## Once an attack has started the NPC neither moves nor turns; the attack plays
+## out in the direction it was facing.
 
 const RELEASE_MARGIN := 0.05
 

@@ -38,7 +38,7 @@ func set_hitbox_active(active: bool) -> void:
 	if hitbox != null:
 		hitbox.monitoring = active
 
-func get_bodies_in_hitbox() -> Array[Node3D]:
+func get_bodies_in_hitbox() -> Array:
 	if hitbox == null:
 		return []
 	return hitbox.get_overlapping_bodies()

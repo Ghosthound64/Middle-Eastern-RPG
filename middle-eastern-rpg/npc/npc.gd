@@ -24,6 +24,7 @@ var dead_state: NPCDeadState
 
 
 func _ready() -> void:
+	set_physics_process(false)  # Until the Character has finished _ready().
 	add_to_group("npc_controllers")
 
 	waiting_state = NPCWaitingState.new(self)
@@ -35,7 +36,10 @@ func _ready() -> void:
 	if vision_area != null:
 		vision_area.body_entered.connect(_on_vision_body_entered)
 
+	if not character.is_node_ready():
+		await character.ready
 	change_state(waiting_state)
+	set_physics_process(true)
 
 
 func _physics_process(delta: float) -> void:
@@ -45,11 +49,13 @@ func _physics_process(delta: float) -> void:
 # --- Detection ---------------------------------------------------------------
 
 func on_seen(seen: Character) -> void:
-	if seen == character or seen.state is DeadState or not is_enemy(seen):
+	if state == null or seen == character or seen.state is DeadState or not is_enemy(seen):
 		return
 	state.on_seen(seen)
 
 func on_heard(position: Vector3) -> void:
+	if state == null:
+		return
 	var distance := character.global_position.distance_to(position)
 	# Ignore our own noises (distance ~0) and anything out of earshot.
 	if distance < 0.5 or distance > hearing_range:

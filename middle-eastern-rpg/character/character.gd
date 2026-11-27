@@ -161,17 +161,6 @@ func move_with_speed(speed: float) -> void:
 	velocity.x = world_direction.x * speed
 	velocity.z = world_direction.z * speed
 
-## Moves the character by the animation's root motion for this physics step,
-## in the direction the character is facing. Ignores all movement input.
-func apply_root_motion(delta: float) -> void:
-	if animator == null or delta <= 0.0:
-		halt()
-		return
-	var facing := global_transform.basis.get_rotation_quaternion()
-	var motion := facing * animator.get_root_motion_position()
-	velocity.x = motion.x / delta
-	velocity.z = motion.z / delta
-
 func halt() -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0

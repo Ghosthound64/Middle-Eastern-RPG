@@ -15,9 +15,6 @@ const WEAPON_LIBRARY := &"weapon"
 
 @export var animation_player: AnimationPlayer
 @export var blend_time := 0.1
-## Path (relative to the AnimationPlayer's root node) to the root bone's
-## position track, e.g. "Skeleton3D:Hips". Attack movement comes from this track.
-@export var root_motion_track: NodePath
 
 @export_group("Pose animations")
 ## Names as they appear in the AnimationPlayer (e.g. "idle" or "locomotion/idle").
@@ -33,9 +30,6 @@ var _weapon_library := AnimationLibrary.new()
 
 func _ready() -> void:
 	animation_player.add_animation_library(WEAPON_LIBRARY, _weapon_library)
-	animation_player.root_motion_track = root_motion_track
-	# Animate in the physics step so root motion lines up with the character's movement.
-	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 
 
 func play_pose(pose: Pose) -> void:
@@ -46,11 +40,6 @@ func play_action(action: AttackAction) -> void:
 		return
 	var key := _register(action.animation)
 	_play(StringName("%s/%s" % [WEAPON_LIBRARY, key]), action.speed_scale)
-
-## How far the root bone moved during the last animation step, in the
-## character's local space (the root bone itself is not displaced visually).
-func get_root_motion_position() -> Vector3:
-	return animation_player.get_root_motion_position()
 
 ## Freezes the current animation in place (e.g. a bow held at full draw).
 func hold() -> void:
