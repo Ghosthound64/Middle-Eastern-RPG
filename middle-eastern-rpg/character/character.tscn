@@ -1,82 +1,34 @@
-[gd_scene load_steps=7 format=3 uid="uid://cr1uss7vcuxw1"]
+[gd_scene load_steps=5 format=3 uid="uid://df1de2277odn1"]
 
-[ext_resource type="Script" uid="uid://by303eyaplsol" path="res://character/character.gd" id="1_yf0e5"]
-[ext_resource type="PackedScene" uid="uid://trsmhxtg1cqp" path="res://character/meshes/simian.glb" id="2_ugqs2"]
-[ext_resource type="Script" uid="uid://degh4c2rwdxoo" path="res://character/first_person_arms.gd" id="3_0rvpn"]
-[ext_resource type="Script" uid="uid://fcortfa4ajje" path="res://character/character_animator.gd" id="3_hx151"]
-[ext_resource type="Script" uid="uid://dab011oku1vgk" path="res://input/input_handler.gd" id="4_hx151"]
+[ext_resource type="Script" uid="uid://d1bjpydtp0v82" path="res://character/character.gd" id="1_yf0e5"]
+[ext_resource type="PackedScene" uid="uid://cwt204aphcegt" path="res://assets/meshes/characters/simian.glb" id="3_hx151"]
+[ext_resource type="Script" uid="uid://b73l7lnls484f" path="res://character/player_controller.gd" id="3_ugqs2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ugqs2"]
-radius = 1.65709
-height = 16.4171
+radius = 0.370037
+height = 2.2833
 
-[node name="Character" type="CharacterBody3D" node_paths=PackedStringArray("animator", "aim_origin")]
+[node name="Character" type="CharacterBody3D" node_paths=PackedStringArray("anim_player")]
 collision_layer = 2
 collision_mask = 3
 script = ExtResource("1_yf0e5")
-character_name = "Bill"
-animator = NodePath("CharacterAnimator")
-aim_origin = NodePath("CameraPivot/Camera3D")
+anim_player = NodePath("simian/AnimationPlayer")
 metadata/_custom_type_script = "uid://by303eyaplsol"
 
 [node name="CameraPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.39856, -1.81624)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12831, -0.264988)
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14636, 0)
 shape = SubResource("CapsuleShape3D_ugqs2")
 
-[node name="simian" parent="." instance=ExtResource("2_ugqs2")]
-
-[node name="Skeleton3D" parent="simian/Armature" index="0"]
-bones/2/rotation = Quaternion(-0.927094, 0.0429601, 0.0359584, 0.370619)
-bones/3/rotation = Quaternion(0.374181, -0.523963, -0.514053, 0.566746)
-bones/4/rotation = Quaternion(6.80817e-08, -2.35818e-07, 0.0632284, 0.997999)
-bones/7/rotation = Quaternion(0.915015, 0.0655013, 0.101591, -0.384885)
-bones/8/rotation = Quaternion(0.339602, 0.470352, 0.549552, 0.601192)
-bones/9/rotation = Quaternion(7.60161e-08, 2.44406e-07, -0.125703, 0.992068)
-bones/10/rotation = Quaternion(0.995597, -0.0214036, 0.00184994, -0.0912393)
-bones/13/rotation = Quaternion(0.995581, 0.0221159, 0.00593277, -0.0910687)
-
-[node name="FirstPersonArms" type="SkeletonModifier3D" parent="simian/Armature/Skeleton3D" index="1" node_paths=PackedStringArray("character", "camera")]
-_import_path = NodePath("")
-unique_name_in_owner = false
-process_mode = 0
-process_priority = 0
-process_physics_priority = 0
-process_thread_group = 0
-physics_interpolation_mode = 0
-auto_translate_mode = 0
-editor_description = ""
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-rotation_edit_mode = 0
-rotation_order = 2
-top_level = false
-visible = true
-visibility_parent = NodePath("")
-active = true
-influence = 1.0
-script = ExtResource("3_0rvpn")
-character = NodePath("../../../..")
-camera = NodePath("../../../../CameraPivot/Camera3D")
-arm_root_bones = Array[StringName]([&"l_upper_arm", &"r_upper_arm"])
-
-[node name="CharacterAnimator" type="Node" parent="." node_paths=PackedStringArray("animation_player")]
-script = ExtResource("3_hx151")
-animation_player = NodePath("../simian/AnimationPlayer")
-idle_animation = &"Idle"
-jog_animation = &"Idle"
-sprint_animation = &"Idle"
-dodge_animation = &"Idle"
-stunned_animation = &"Idle"
-dead_animation = &"Idle"
-metadata/_custom_type_script = "uid://fcortfa4ajje"
-
-[node name="InputHandler" type="Node" parent="." node_paths=PackedStringArray("player_character", "camera_pivot")]
-script = ExtResource("4_hx151")
+[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("player_character", "camera_pivot")]
+script = ExtResource("3_ugqs2")
 player_character = NodePath("..")
-camera_pivot = NodePath("../CameraPivot/Camera3D")
-metadata/_custom_type_script = "uid://dab011oku1vgk"
+camera_pivot = NodePath("../CameraPivot")
+
+[node name="simian" parent="." instance=ExtResource("3_hx151")]
 
 [editable path="simian"]

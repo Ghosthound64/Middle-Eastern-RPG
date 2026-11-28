@@ -1,28 +1,31 @@
 class_name DodgeState
 extends CharacterState
-## A short burst in the held direction (backward if no direction is held).
-## Locked in until it finishes; only stun() and die() can interrupt it.
+## Moves in a fixed world direction for dodge_duration, ignoring all other
+## requests, then returns to DefaultState. Movement is code-driven (no root motion).
 
-var _elapsed := 0.0
-var _dodge_velocity := Vector3.ZERO
+var _input_direction: Vector2
+var _direction: Vector3 = Vector3.ZERO
+var _time_left: float = 0.0
+
+
+## direction is local-space input (x = right, y = back); zero dodges backward.
+func _init(owner_character: Character, direction: Vector2) -> void:
+	super(owner_character)
+	_input_direction = direction
 
 
 func enter() -> void:
-	_elapsed = 0.0
-	character.use_stamina(character.dodge_stamina_cost)
-	var local_direction := character.move_direction
-	if local_direction == Vector2.ZERO:
-		local_direction = Vector2(0.0, 1.0)
-	_dodge_velocity = character.local_to_world(local_direction) * character.dodge_speed
-	character.make_noise()
-	character.play_pose(CharacterAnimator.Pose.DODGE)
+	var input := _input_direction
+	if input == Vector2.ZERO:
+		input = Vector2(0.0, 1.0)
+	_direction = (character.global_transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
+	_time_left = character.stats.dodge_duration
+	character.play_animation(&"Dodge")
 
-func update(delta: float) -> void:
-	_elapsed += delta
-	character.velocity.x = _dodge_velocity.x
-	character.velocity.z = _dodge_velocity.z
-	if _elapsed >= character.dodge_duration:
-		character.return_to_locomotion()
 
-func regenerates_stamina() -> bool:
-	return false
+func physics_update(delta: float) -> void:
+	character.velocity.x = _direction.x * character.stats.dodge_speed
+	character.velocity.z = _direction.z * character.stats.dodge_speed
+	_time_left -= delta
+	if _time_left <= 0.0:
+		character.change_state(DefaultState.new(character))

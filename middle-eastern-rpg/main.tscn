@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://gaftu07j3iw4"]
 
-[ext_resource type="PackedScene" uid="uid://cr1uss7vcuxw1" path="res://character/character.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://df1de2277odn1" path="res://character/character.tscn" id="1_ig7tw"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ig7tw"]
 
@@ -14,16 +14,13 @@ sky = SubResource("Sky_0xm2m")
 [node name="Node3D" type="Node3D"]
 
 [node name="CSGBox3D" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.7295, -0.400635, -142.96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.987328, -0.400635, -2.38135)
 use_collision = true
 collision_mask = 3
-size = Vector3(289.689, 0.19873, 350.561)
+size = Vector3(20, 1, 20)
 
 [node name="Character" parent="." instance=ExtResource("1_ig7tw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25.6061, 0)
-jog_speed = 40.0
-sprint_speed = 80.0
-dodge_speed = 100.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.461553, 0)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_h2yge")
